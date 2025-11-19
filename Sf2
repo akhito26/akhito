@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SF2 Attendance</title>
+  <style>
+    body { font-family: Arial; padding: 12px; }
+    .student { display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #ccc; }
+    button { padding:8px 12px; margin-left:5px; font-size:16px; }
+    .present { background: #b6ffb6; }
+    .absent { background: #ffb6b6; }
+  </style>
+</head>
+<body>
+
+<h3>SF2 Attendance</h3>
+<input id="takenBy" placeholder="Secretary Name" style="width:100%;padding:8px;margin-bottom:10px;" />
+
+<div id="list"></div>
+
+<script>
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzHXQSj-dt6yi_nQ6nY0gsg_8kTquivKllDzc9gQU86iMn4lFbMuxysiyw73_IdPH_eQw/exec";
+
+  // Example static list (we can make this load from Google Sheet if you want)
+  const students = [
+    { studentId: "201", name: "Santos, Maria" },
+    { studentId: "202", name: "Reyes, Mark" },
+    { studentId: "203", name: "Dela Cruz, Juan" }
+  ];
+
+  const listDiv = document.getElementById("list");
+
+  function render() {
+    students.forEach(s => {
+      const row = document.createElement("div");
+      row.className = "student";
+      row.innerHTML = `<strong>${s.name}</strong>`;
+
+      const btnP = document.createElement("button");
+      btnP.innerText = "✓";
+      btnP.className = "present";
+      btnP.onclick = () => mark(s, "✓");
+
+      const btnA = document.createElement("button");
+      btnA.innerText = "X";
+      btnA.className = "absent";
+      btnA.onclick = () => mark(s, "X");
+
+      row.appendChild(btnP);
+      row.appendChild(btnA);
+      listDiv.appendChild(row);
+    });
+  }
+
+  async function mark(stu, status) {
+    const takenBy = document.getElementById("takenBy").value;
+
+    const payload = {
+      studentId: stu.studentId,
+      status: status,
+      takenBy: takenBy
+    };
+
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify(payload),
+      headers: {"Content-Type": "application/json"}
+    });
+
+    const out = await res.json();
+
+    if (out.result === "ok") {
+      alert(stu.name + " marked " + status);
+    } else {
+      alert("Error: " + out.message);
+    }
+  }
+
+  render();
+</script>
+</body>
+</htPASTE-YOUR-WEB-APP-URL-HERETE-YOUR-WEB-APP-URL-HERE
